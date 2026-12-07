@@ -5,9 +5,9 @@
 - [x] `docs/DECISIONS.md` 생성 (날짜 | 결정 | 이유), 라이선스 MIT
 
 ## T1. 법령 원문·기준값 확보 (가장 먼저)
-- [ ] RULES.md의 law_id 12개 조문을 law.go.kr에서 원문 확인 → `data/laws.json` (law_id, law_name, article, title, text, source_url, checked_at)
-- [ ] `data/rates.json` (연도별 최저임금 + 출처)
-- [ ] 원문과 RULES.md 규칙이 다르면 원문 기준으로 RULES.md 수정 + DECISIONS 기록
+- [x] RULES.md의 law_id 12개 조문을 law.go.kr에서 원문 확인 → `data/laws.json` (law_id, law_name, article, title, text, source_url, checked_at)
+- [x] `data/rates.json` (연도별 최저임금 + 출처)
+- [x] 원문과 RULES.md 규칙이 다르면 원문 기준으로 RULES.md 수정 + DECISIONS 기록
 
 ## T2. 계산 엔진 (순수 함수, MCP 없이)
 - [ ] `paycheck/calc.py` — RULES.md 규칙 구현, Decimal, 결정적

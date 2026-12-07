@@ -1,0 +1,17 @@
+{
+  "2025": {
+    "rule_id": "R-MW-2025",
+    "hourly_wage": 10030,
+    "source_url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144"
+  },
+  "2026": {
+    "rule_id": "R-MW-2026",
+    "hourly_wage": 10320,
+    "source_url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20250800121"
+  },
+  "2027": {
+    "rule_id": "R-MW-2027",
+    "hourly_wage": 10700,
+    "source_url": "https://moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20260800150"
+  }
+}
