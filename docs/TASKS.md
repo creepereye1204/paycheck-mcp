@@ -10,9 +10,9 @@
 - [x] 원문과 RULES.md 규칙이 다르면 원문 기준으로 RULES.md 수정 + DECISIONS 기록
 
 ## T2. 계산 엔진 (순수 함수, MCP 없이)
-- [ ] `paycheck/calc.py` — RULES.md 규칙 구현, Decimal, 결정적
-- [ ] `tests/test_calc.py` — DEMO S1~S5. 기대값은 손계산으로 검산 후 DEMO.md 갱신
-- [ ] 경계: 주 15시간 미만, 결근 주, 5인 미만/unknown, 연도 경계, 1년 미만 퇴직금
+- [x] `paycheck/calc.py` — RULES.md 규칙 구현, Decimal, 결정적
+- [x] `tests/test_calc.py` — DEMO S1~S5. 기대값은 손계산으로 검산 후 DEMO.md 갱신
+- [x] 경계: 주 15시간 미만, 결근 주, 5인 미만/unknown, 연도 경계, 1년 미만 퇴직금
 
 ## T3. MCP 서버
 - [ ] FastMCP, Streamable HTTP, 0.0.0.0:8000, 경로 /mcp
