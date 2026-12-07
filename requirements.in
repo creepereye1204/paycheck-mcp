@@ -1,0 +1,8 @@
+# Direct runtime dependencies (lock: requirements.txt, regenerate in python:3.12.16-slim)
+mcp==1.30.0
+pydantic==2.13.4
+uvicorn==0.55.0
+
+# Security floors for transitive dependencies (Builder vulnerability review)
+PyJWT>=2.14.0       # CVE-2026-102268
+anyio>=4.14.2       # CVE-2026-63374

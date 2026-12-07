@@ -20,43 +20,43 @@
 | 2026-12-07 | Docker 스모크 검증은 호스트 18000 → 컨테이너 8000 매핑으로 수행 | 검증 호스트의 8000번을 다른 프로세스가 사용 중. 컨테이너 포트는 Builder 요건대로 8000이며, 컨테이너 내부(127.0.0.1:8000/mcp)와 호스트(18000) 양쪽에서 `scripts/smoke_client.py` 통과 |
 | 2026-12-07 | laws.json 12개 조문을 law.go.kr 원문과 기계 대조 | 근로기준법·근로자퇴직급여 보장법은 법령 PDF 본문에 전문 일치, 최저임금법·근로기준법 시행령은 조문 링크 페이지에 문장 단위 전부 일치. 제외 조문 없음 |
 | 2026-12-07 | 공식 FastMCP 의존성의 라이선스 차이 기록 | HTTPX·HTTPCore는 Certifi(MPL-2.0)를 요구하고 SDK 및 Pydantic은 typing-extensions(PSF-2.0)를 요구한다. 해당 전이 의존성까지 포함하면 MIT/Apache-2.0/BSD 전용 조건에 예외가 필요하다. 공식 MCP SDK 사용이 필수(CLAUDE.md)이므로 두 패키지는 수정 없이 사용하는 전이 의존성 예외로 둔다. 둘 다 OSI 승인 라이선스이며 본 저장소 코드의 MIT 배포에 제약을 주지 않는다 |
+| 2026-12-07 | 릴리즈 1.0.1: 간접 의존 보안 하한 `PyJWT>=2.14.0`, `anyio>=4.14.2` 명시 (`requirements.in`), `mcp==1.30.0` 유지 | Builder 취약점 검수 반려(Critical CVE-2026-102268 PyJWT, CVE-2026-63374 anyio). 둘 다 mcp의 간접 의존 |
+| 2026-12-07 | `requirements.in`(직접 의존+하한) → `requirements.txt`(python:3.12.16-slim에서 eager 업그레이드 후 freeze한 lock)로 분리 | 재현 가능한 고정 버전과 보안 하한을 함께 관리. 결과 PyJWT 2.15.1, anyio 4.16.0 |
+| 2026-12-07 | base 이미지 `python:3.12.16-slim` 고정, 빌드 시 `apt-get upgrade`, 설치 후 pip·ensurepip 제거 | pip-audit: 기본 이미지의 pip 25.0.1 취약점(PYSEC-2026-196 등) 제거. Trivy: openssl·libzstd HIGH 패치, pip 내부 vendored setuptools 70.3.0(CVE-2025-47273) 탐지 제거 |
+| 2026-12-07 | 이미지 스캔 결과 수용 기준: Python 의존성 취약점 0건, Critical 0건, 수정판이 있는 HIGH 0건 | Trivy 기준 Debian 13.8 OS 패키지 HIGH 47건(util-linux, ncurses, sqlite, systemd 등)은 Debian 수정판이 아직 없음(affected 46, fix_deferred 1). 수정판이 나오면 재빌드로 반영 |
 
 ## 라이브러리와 라이선스
 
-Linux / CPython 3.12 의존성. 버전은 `requirements.txt`와 `requirements-dev.txt`에 고정한다.
+이미지(`paycheck-mcp:1.0.1`) 안의 런타임 의존성 전체. `pip-licenses 6.0.1 --python /usr/local/bin/python --format=markdown --with-urls --order=license` 결과. 테스트 전용 pytest 8.3.4(MIT), iniconfig(MIT), packaging(Apache-2.0 OR BSD-2-Clause), pluggy(MIT)는 이미지에 포함하지 않는다. `certifi`(MPL-2.0)와 `typing_extensions`(PSF-2.0)는 공식 MCP SDK의 필수 전이 의존성으로 수정 없이 사용하는 예외다.
 
-| 라이브러리 | 라이선스 | 범위 |
-| --- | --- | --- |
-| mcp 1.30.0 | MIT | 공식 FastMCP SDK |
-| Pydantic 2.13.4 | MIT | 입력 스키마 및 검증 |
-| Uvicorn 0.55.0 | BSD-3-Clause | HTTP 서버 |
-| annotated-types | MIT | 전이 |
-| anyio | MIT | 전이 |
-| attrs | MIT | 전이 |
-| certifi | MPL-2.0 | HTTPX·HTTPCore 필수 전이, 허용 목록과 차이 |
-| cffi | MIT | 전이 |
-| click | BSD-3-Clause | 전이 |
-| cryptography | Apache-2.0 또는 BSD-3-Clause | 전이 |
-| h11 | MIT | 전이 |
-| httpcore | BSD-3-Clause | 전이 |
-| httpx | BSD-3-Clause | 전이 및 테스트 HTTP 전송 |
-| httpx-sse | MIT | 전이 |
-| idna | BSD-3-Clause | 전이 |
-| jsonschema | MIT | 전이 |
-| jsonschema-specifications | MIT | 전이 |
-| pycparser | BSD-3-Clause | 전이 |
-| pydantic-core | MIT | 전이 |
-| pydantic-settings | MIT | 전이 |
-| PyJWT | MIT | 전이 |
-| python-dotenv | BSD-3-Clause | 전이 |
-| python-multipart | Apache-2.0 | 전이 |
-| referencing | MIT | 전이 |
-| rpds-py | MIT | 전이 |
-| sse-starlette | BSD-3-Clause | 전이 |
-| starlette | BSD-3-Clause | 전이 |
-| typing-extensions | PSF-2.0 | SDK·Pydantic 필수 전이, 허용 목록과 차이 |
-| typing-inspection | MIT | 전이 |
-| pytest 8.3.4 | MIT | 테스트 |
-| iniconfig | MIT | 테스트 전이 |
-| packaging | Apache-2.0 또는 BSD-2-Clause | 테스트 전이 |
-| pluggy | MIT | 테스트 전이 |
+| Name                      | Version    | License                                       | URL                                                            |
+|---------------------------|------------|-----------------------------------------------|----------------------------------------------------------------|
+| python-multipart          | 0.0.34     | Apache-2.0                                    | https://github.com/Kludex/python-multipart                     |
+| cryptography              | 51.0.1     | Apache-2.0 OR BSD-3-Clause                    | https://github.com/pyca/cryptography                           |
+| click                     | 8.5.1      | BSD-3-Clause                                  | https://github.com/pallets/click/                              |
+| httpcore                  | 1.0.9      | BSD-3-Clause                                  | https://www.encode.io/httpcore/                                |
+| httpx                     | 0.29.0     | BSD-3-Clause                                  | https://github.com/encode/httpx                                |
+| idna                      | 3.21       | BSD-3-Clause                                  | https://github.com/kjd/idna                                    |
+| pycparser                 | 3.12       | BSD-3-Clause                                  | https://github.com/eliben/pycparser                            |
+| python-dotenv             | 1.2.4      | BSD-3-Clause                                  | https://github.com/theskumar/python-dotenv                     |
+| sse-starlette             | 3.7.1      | BSD-3-Clause                                  | https://github.com/sysid/sse-starlette                         |
+| starlette                 | 1.10.0     | BSD-3-Clause                                  | https://github.com/Kludex/starlette                            |
+| uvicorn                   | 0.55.0     | BSD-3-Clause                                  | https://uvicorn.dev/                                           |
+| PyJWT                     | 2.15.1     | MIT                                           | https://github.com/jpadilla/pyjwt                              |
+| annotated-types           | 0.8.0      | MIT                                           | https://github.com/annotated-types/annotated-types             |
+| anyio                     | 4.16.0     | MIT                                           | https://anyio.readthedocs.io/en/stable/versionhistory.html     |
+| attrs                     | 26.1.0     | MIT                                           | https://www.attrs.org/en/stable/changelog.html                 |
+| httpx-sse                 | 0.4.3      | MIT                                           | https://github.com/florimondmanca/httpx-sse                    |
+| jsonschema                | 4.26.0     | MIT                                           | https://github.com/python-jsonschema/jsonschema                |
+| jsonschema-specifications | 2025.9.1   | MIT                                           | https://github.com/python-jsonschema/jsonschema-specifications |
+| pydantic                  | 2.13.4     | MIT                                           | https://github.com/pydantic/pydantic                           |
+| pydantic-settings         | 2.16.4     | MIT                                           | https://github.com/pydantic/pydantic-settings                  |
+| pydantic_core             | 2.46.4     | MIT                                           | https://github.com/pydantic                                    |
+| referencing               | 0.37.0     | MIT                                           | https://github.com/python-jsonschema/referencing               |
+| rpds-py                   | 2026.9.1   | MIT                                           | https://github.com/crate-py/rpds                               |
+| typing-inspection         | 0.4.5      | MIT                                           | https://github.com/pydantic/typing-inspection                  |
+| cffi                      | 2.1.1      | MIT-0                                         | https://cffi.readthedocs.io/en/latest/whatsnew.html            |
+| h11                       | 0.16.0     | MIT; MIT License                              | https://github.com/python-hyper/h11                            |
+| mcp                       | 1.30.0     | MIT; MIT License                              | https://modelcontextprotocol.io                                |
+| certifi                   | 2026.11.20 | MPL-2.0; Mozilla Public License 2.0 (MPL 2.0) | https://github.com/certifi/python-certifi                      |
+| typing_extensions         | 4.16.0     | PSF-2.0                                       | https://github.com/python/typing_extensions                    |
