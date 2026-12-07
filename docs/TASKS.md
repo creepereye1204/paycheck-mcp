@@ -19,12 +19,12 @@
 - [x] 도구 3개 SPEC.md 그대로 (이름·한국어 설명·입력 스키마)
 - [x] 민감정보: 입력 스키마에 해당 필드 없음 + 문자열에서 주민번호/계좌/카드 패턴 마스킹
 - [x] draft_petition 템플릿 기반 문장 생성
-- [ ] `tests/test_mcp.py` — 클라이언트로 도구 목록·호출
+- [x] `tests/test_mcp.py` — 클라이언트로 도구 목록·호출
 
 ## T4. 컨테이너
 - [x] Dockerfile (python:3.12-slim, 비루트 유저, EXPOSE 8000)
-- [ ] `docker build && docker run -p 8000:8000` → MCP Inspector로 확인
-- [ ] main에 push
+- [x] `docker build && docker run -p 8000:8000` → MCP Inspector로 확인
+- [x] main에 push
 
 ## T5. 문서
 - [x] README (소개, 도구, 규칙 출처, 한계, 라이선스, 실행법)

@@ -16,9 +16,10 @@
 | 2026-12-07 | 가산 적용 미확정분과 재직 중 예상 퇴직금은 합계 제외 | 가산은 사업장 규모에 따라 별도 합계 표시. 퇴직급여는 퇴직 시 발생 |
 | 2026-12-07 | FastMCP 1.x 고정 및 도구 호출 핸들러 재정의 | 공식 SDK 2.x는 FastMCP를 MCPServer로 교체했다. 1.x의 도구 핸들러를 재정의해 엄격한 스키마와 구조화된 오류·누락 응답을 함께 지원 |
 | 2026-12-07 | 자유 텍스트에서 8자리 이상 숫자열 마스킹 | 여러 계좌번호 형식에 대응한다. 정형 날짜와 정수 금액은 필드별 스키마를 적용 |
-| 2026-12-07 | Docker 테스트 명령과 Python 3.12 대체 검증 | 기본 python3은 3.8이고 SDK는 3.10 이상이 필요하다. Docker 소켓 접근이 차단되어 계산 테스트는 캐시의 CPython 3.12에서 실행했다. 공식 FastMCP 1.x 설치 및 HTTP 검증은 미완료 |
-| 2026-12-07 | 작업 커밋을 임시 로컬 클론에 보존 | 원본 저장소의 .git이 읽기 전용이다. Docker 검증 전에는 원격에 push하지 않았다 |
-| 2026-12-07 | 공식 FastMCP 의존성의 라이선스 차이 기록 | HTTPX·HTTPCore는 Certifi(MPL-2.0)를 요구하고 SDK 및 Pydantic은 typing-extensions(PSF-2.0)를 요구한다. 해당 전이 의존성까지 포함하면 MIT/Apache-2.0/BSD 전용 조건에 예외가 필요하다 |
+| 2026-12-07 | pytest는 python:3.12-slim 컨테이너에서 실행 | 호스트 python3은 3.8이고 SDK는 3.10 이상 필요. `docker run --rm -v $PWD:/app -w /app python:3.12-slim sh -c "pip install -r requirements-dev.txt && pytest -q"` → 14 passed |
+| 2026-12-07 | Docker 스모크 검증은 호스트 18000 → 컨테이너 8000 매핑으로 수행 | 검증 호스트의 8000번을 다른 프로세스가 사용 중. 컨테이너 포트는 Builder 요건대로 8000이며, 컨테이너 내부(127.0.0.1:8000/mcp)와 호스트(18000) 양쪽에서 `scripts/smoke_client.py` 통과 |
+| 2026-12-07 | laws.json 12개 조문을 law.go.kr 원문과 기계 대조 | 근로기준법·근로자퇴직급여 보장법은 법령 PDF 본문에 전문 일치, 최저임금법·근로기준법 시행령은 조문 링크 페이지에 문장 단위 전부 일치. 제외 조문 없음 |
+| 2026-12-07 | 공식 FastMCP 의존성의 라이선스 차이 기록 | HTTPX·HTTPCore는 Certifi(MPL-2.0)를 요구하고 SDK 및 Pydantic은 typing-extensions(PSF-2.0)를 요구한다. 해당 전이 의존성까지 포함하면 MIT/Apache-2.0/BSD 전용 조건에 예외가 필요하다. 공식 MCP SDK 사용이 필수(CLAUDE.md)이므로 두 패키지는 수정 없이 사용하는 전이 의존성 예외로 둔다. 둘 다 OSI 승인 라이선스이며 본 저장소 코드의 MIT 배포에 제약을 주지 않는다 |
 
 ## 라이브러리와 라이선스
 
