@@ -22,7 +22,7 @@
 - [ ] `tests/test_mcp.py` — 클라이언트로 도구 목록·호출
 
 ## T4. 컨테이너
-- [ ] Dockerfile (python:3.12-slim, 비루트 유저, EXPOSE 8000)
+- [x] Dockerfile (python:3.12-slim, 비루트 유저, EXPOSE 8000)
 - [ ] `docker build && docker run -p 8000:8000` → MCP Inspector로 확인
 - [ ] main에 push
 

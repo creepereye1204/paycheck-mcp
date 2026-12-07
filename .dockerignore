@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!requirements.txt
+!paycheck/
+!paycheck/*.py
+!data/
+!data/*.json
+!scripts/
+!scripts/smoke_client.py
