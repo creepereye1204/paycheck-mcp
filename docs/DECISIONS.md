@@ -16,3 +16,46 @@
 | 2026-12-07 | 가산 적용 미확정분과 재직 중 예상 퇴직금은 합계 제외 | 가산은 사업장 규모에 따라 별도 합계 표시. 퇴직급여는 퇴직 시 발생 |
 | 2026-12-07 | FastMCP 1.x 고정 및 도구 호출 핸들러 재정의 | 공식 SDK 2.x는 FastMCP를 MCPServer로 교체했다. 1.x의 도구 핸들러를 재정의해 엄격한 스키마와 구조화된 오류·누락 응답을 함께 지원 |
 | 2026-12-07 | 자유 텍스트에서 8자리 이상 숫자열 마스킹 | 여러 계좌번호 형식에 대응한다. 정형 날짜와 정수 금액은 필드별 스키마를 적용 |
+| 2026-12-07 | Docker 테스트 명령과 Python 3.12 대체 검증 | 기본 python3은 3.8이고 SDK는 3.10 이상이 필요하다. Docker 소켓 접근이 차단되어 계산 테스트는 캐시의 CPython 3.12에서 실행했다. 공식 FastMCP 1.x 설치 및 HTTP 검증은 미완료 |
+| 2026-12-07 | 작업 커밋을 임시 로컬 클론에 보존 | 원본 저장소의 .git이 읽기 전용이다. Docker 검증 전에는 원격에 push하지 않았다 |
+| 2026-12-07 | 공식 FastMCP 의존성의 라이선스 차이 기록 | HTTPX·HTTPCore는 Certifi(MPL-2.0)를 요구하고 SDK 및 Pydantic은 typing-extensions(PSF-2.0)를 요구한다. 해당 전이 의존성까지 포함하면 MIT/Apache-2.0/BSD 전용 조건에 예외가 필요하다 |
+
+## 라이브러리와 라이선스
+
+Linux / CPython 3.12 의존성. 버전은 `requirements.txt`와 `requirements-dev.txt`에 고정한다.
+
+| 라이브러리 | 라이선스 | 범위 |
+| --- | --- | --- |
+| mcp 1.30.0 | MIT | 공식 FastMCP SDK |
+| Pydantic 2.13.4 | MIT | 입력 스키마 및 검증 |
+| Uvicorn 0.55.0 | BSD-3-Clause | HTTP 서버 |
+| annotated-types | MIT | 전이 |
+| anyio | MIT | 전이 |
+| attrs | MIT | 전이 |
+| certifi | MPL-2.0 | HTTPX·HTTPCore 필수 전이, 허용 목록과 차이 |
+| cffi | MIT | 전이 |
+| click | BSD-3-Clause | 전이 |
+| cryptography | Apache-2.0 또는 BSD-3-Clause | 전이 |
+| h11 | MIT | 전이 |
+| httpcore | BSD-3-Clause | 전이 |
+| httpx | BSD-3-Clause | 전이 및 테스트 HTTP 전송 |
+| httpx-sse | MIT | 전이 |
+| idna | BSD-3-Clause | 전이 |
+| jsonschema | MIT | 전이 |
+| jsonschema-specifications | MIT | 전이 |
+| pycparser | BSD-3-Clause | 전이 |
+| pydantic-core | MIT | 전이 |
+| pydantic-settings | MIT | 전이 |
+| PyJWT | MIT | 전이 |
+| python-dotenv | BSD-3-Clause | 전이 |
+| python-multipart | Apache-2.0 | 전이 |
+| referencing | MIT | 전이 |
+| rpds-py | MIT | 전이 |
+| sse-starlette | BSD-3-Clause | 전이 |
+| starlette | BSD-3-Clause | 전이 |
+| typing-extensions | PSF-2.0 | SDK·Pydantic 필수 전이, 허용 목록과 차이 |
+| typing-inspection | MIT | 전이 |
+| pytest 8.3.4 | MIT | 테스트 |
+| iniconfig | MIT | 테스트 전이 |
+| packaging | Apache-2.0 또는 BSD-2-Clause | 테스트 전이 |
+| pluggy | MIT | 테스트 전이 |
