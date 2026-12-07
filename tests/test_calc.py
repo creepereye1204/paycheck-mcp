@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 
 from paycheck.calc import calc_wage
+from paycheck.privacy import mask_input
 
 
 def week(day, scheduled=4, worked=4, hours=20, overtime=0, night=0, holiday=0):
@@ -84,7 +85,12 @@ def test_s4():
 
 
 def test_s5():
-    assert_amounts(calc_wage(**scenario(paid=6439680)), {
+    account = "123-456-789012"
+    payload = mask_input(scenario(paid=6439680) | {"note": f"입금 기록: {account}"})
+    result = calc_wage(**payload)
+    assert account not in str(payload)
+    assert account not in str(result)
+    assert_amounts(result, {
         "MIN_WAGE": (5366400, 5366400, 0),
         "WEEKLY_HOLIDAY": (1073280, 1073280, 0),
         "SEVERANCE": (0, 0, 0),
