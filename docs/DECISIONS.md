@@ -24,6 +24,7 @@
 | 2026-12-07 | `requirements.in`(직접 의존+하한) → `requirements.txt`(python:3.12.16-slim에서 eager 업그레이드 후 freeze한 lock)로 분리 | 재현 가능한 고정 버전과 보안 하한을 함께 관리. 결과 PyJWT 2.15.1, anyio 4.16.0 |
 | 2026-12-07 | base 이미지 `python:3.12.16-slim` 고정, 빌드 시 `apt-get upgrade`, 설치 후 pip·ensurepip 제거 | pip-audit: 기본 이미지의 pip 25.0.1 취약점(PYSEC-2026-196 등) 제거. Trivy: openssl·libzstd HIGH 패치, pip 내부 vendored setuptools 70.3.0(CVE-2025-47273) 탐지 제거 |
 | 2026-12-07 | 이미지 스캔 결과 수용 기준: Python 의존성 취약점 0건, Critical 0건, 수정판이 있는 HIGH 0건 | Trivy 기준 Debian 13.8 OS 패키지 HIGH 47건(util-linux, ncurses, sqlite, systemd 등)은 Debian 수정판이 아직 없음(affected 46, fix_deferred 1). 수정판이 나오면 재빌드로 반영 |
+| 2026-12-07 | 도구 설명 3개를 입력·출력만 서술하는 평서문으로 재작성, 한국어 title과 annotations(readOnly·non-destructive·idempotent·closed-world) 추가, SPEC.md 설명도 동일하게 변경 | 빌더 보안 검수에서 calc_wage 설명의 "반드시 이 도구를 사용한다"가 Tool Poisoning(높음)으로 판정. 금지어·다른 도구명·유니코드 Cf/Cc·HTML 주석·연속 공백 검사 테스트 추가 |
 
 ## 라이브러리와 라이선스
 

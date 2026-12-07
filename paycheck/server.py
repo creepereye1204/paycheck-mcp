@@ -3,7 +3,7 @@ import json
 import logging
 
 from mcp.server.fastmcp import FastMCP
-from mcp.types import Tool
+from mcp.types import Tool, ToolAnnotations
 from pydantic import ValidationError
 import uvicorn
 
@@ -18,33 +18,40 @@ LAWS = {
 }
 
 TOOLS = {
-    "calc_wage": (WageInput,
-        "근로 조건(시급, 근무 기간, 주별 근무시간, 사업장 규모 등)과 실제 받은 금액을 받아, "
-        "최저임금·주휴수당·연장/야간/휴일 가산수당·퇴직금 기준으로 받아야 할 금액을 항목별로 계산하고 "
-        "실제 지급액과의 차액을 돌려준다. 금액 판단이 필요한 모든 요청에서 반드시 이 도구를 사용한다. "
-        "정보가 부족하면 계산하지 않고 missing_fields를 돌려준다."),
-    "cite_law": (LawInput,
-        "법령 조문 ID 목록을 받아 저장된 조문 원문(법령명, 조, 항, 본문, 출처 URL)을 돌려준다. "
-        "법조항을 언급할 때는 반드시 이 도구로 원문을 가져와 인용하고, 이 도구가 돌려주지 않은 조문은 인용하지 않는다."),
-    "draft_petition": (PetitionInput,
-        "calc_wage 결과와 사업장 정보를 받아 고용노동부에 낼 임금체불 진정서 초안(항목별 텍스트), "
-        "첨부할 증빙 목록, 제출 방법 안내를 만든다. 차액이 있을 때만 사용한다. "
-        "주민등록번호·계좌번호는 받지 않으며 해당 칸은 '직접 기재'로 비워 둔다."),
+    "calc_wage": (WageInput, "임금 계산",
+        "근무 기간, 재직 여부, 시급 또는 월급, 주별 근무일과 근로시간, 사업장 규모, 실제 받은 금액을 받아 "
+        "최저임금, 주휴수당, 연장·야간·휴일 가산수당, 퇴직금 기준 금액과 실제 지급액의 차액을 "
+        "항목별 계산식, 근거 조문 ID, 청구 기한과 함께 돌려준다. "
+        "필수 정보가 빠지면 계산하지 않고 빠진 항목 목록을 돌려준다."),
+    "cite_law": (LawInput, "법령 조문 조회",
+        "법령 조문 ID 목록(최대 10개)을 받아 저장된 조문 원문의 법령명, 조문 번호, 제목, 본문, "
+        "국가법령정보센터 출처 URL, 확인일을 돌려준다. 저장되지 않은 ID는 found 값을 false로 돌려준다."),
+    "draft_petition": (PetitionInput, "임금체불 진정서 초안 작성",
+        "임금 계산 결과 객체, 사업장 정보, 업무 내용, 보유 증빙 목록을 받아 고용노동부 제출용 "
+        "임금체불 진정서 초안의 항목별 문단, 증빙 체크리스트, 제출 방법 안내를 템플릿으로 만들어 돌려준다. "
+        "차액이 0원이면 진정서를 만들지 않고 오류 상태를 돌려준다. "
+        "개인 식별번호 칸은 '직접 기재'로 비워 둔다."),
 }
+
+ANNOTATIONS = dict(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 class PayCheckMCP(FastMCP):
     """Return application errors and missing fields as structured tool data."""
 
     async def list_tools(self):
         return [
-            Tool(name=name, description=description, inputSchema=model.model_json_schema())
-            for name, (model, description) in TOOLS.items()
+            Tool(
+                name=name, title=title, description=description,
+                inputSchema=model.model_json_schema(),
+                annotations=ToolAnnotations(title=title, **ANNOTATIONS),
+            )
+            for name, (model, title, description) in TOOLS.items()
         ]
 
     async def call_tool(self, name, arguments):
         if name not in TOOLS:
             return {"status": "error", "message": "등록된 도구가 아닙니다."}
-        model, _ = TOOLS[name]
+        model, _, _ = TOOLS[name]
         try:
             value = model.model_validate(mask_input(arguments))
         except ValidationError as exc:
