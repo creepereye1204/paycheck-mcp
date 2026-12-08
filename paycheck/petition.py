@@ -20,7 +20,8 @@ def draft_petition(calc_result, employer, worker, evidence_available=()):
                  and any("가산수당 3종은 제외됨" in note for note in notes))
     ]
     total = sum(item.diff for item in claims)
-    if total <= 0 or total != calc_result.total_diff:
+    # Agents copy calc results by hand; trust item diffs over a retyped total.
+    if total <= 0:
         return {"status": "error", "message": "확인된 임금 차액이 있는 계산 결과가 필요합니다."}
     period = calc_result.period
     detail = "\n".join(

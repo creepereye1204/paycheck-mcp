@@ -3,11 +3,41 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+
+class Lenient(BaseModel):
+    """Objects an agent copies by hand: coerce types and ignore unknown keys."""
+    model_config = ConfigDict(extra="ignore", strict=False, allow_inf_nan=False)
+
+
+def to_won(value):
+    """Accept 5366400, 5366400.0 and "5,366,400" as whole won."""
+    if isinstance(value, str):
+        cleaned = value.replace(",", "").replace("원", "").strip()
+        try:
+            value = Decimal(cleaned) if cleaned else 0
+        except ArithmeticError:
+            return value  # let the int validator report int_parsing
+    if isinstance(value, (float, Decimal)):
+        try:
+            if value == int(value):
+                return int(value)
+        except (ArithmeticError, ValueError):
+            pass  # NaN/inf: leave for the int validator to reject
+    return value
+
+
+def to_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
+        return str(value)
+    return value
 
 
 def valid_date(value):
@@ -27,6 +57,8 @@ ISODate = Annotated[
     AfterValidator(valid_date),
 ]
 Won = Annotated[int, Field(ge=0)]
+LooseWon = Annotated[int, BeforeValidator(to_won), Field(ge=0)]
+LooseText = Annotated[str, BeforeValidator(to_text)]
 Days = Annotated[int, Field(ge=0, le=7)]
 Hours = Annotated[int | float, Field(ge=0, le=168), AfterValidator(two_places)]
 WorkplaceSize = Literal["under5", "5plus", "unknown"]
@@ -69,51 +101,57 @@ class LawInput(Input):
     law_ids: Annotated[list[str], Field(max_length=10, description="조회할 법령 조문 ID 목록(예: LSA-55, MWA-6)")]
 
 
-class Employer(Input):
-    business_name: str = Field(description="사업장 이름. 모르면 빈 문자열")
-    owner_name: str = Field(default="", description="대표자 이름. 모르면 빈 문자열")
-    address: str = Field(default="", description="사업장 주소. 모르면 빈 문자열")
-    phone: str = Field(default="", description="사업장 연락처. 모르면 빈 문자열")
+class Employer(Lenient):
+    business_name: LooseText = Field(default="", description="사업장 이름. 모르면 빈 문자열")
+    owner_name: LooseText = Field(default="", description="대표자 이름. 모르면 빈 문자열")
+    address: LooseText = Field(default="", description="사업장 주소. 모르면 빈 문자열")
+    phone: LooseText = Field(default="", description="사업장 연락처. 모르면 빈 문자열")
 
 
-class Worker(Input):
-    name: str = Field(default="", description="근로자 이름(선택)")
-    job_description: str = Field(description="담당 업무 내용")
+class Worker(Lenient):
+    name: LooseText = Field(default="", description="근로자 이름(선택)")
+    job_description: LooseText = Field(default="", description="담당 업무 내용")
 
 
-class Period(Input):
+class Period(Lenient):
     start: ISODate
     end: ISODate
-    years: float
+    years: float = 0
 
 
-class WageItem(Input):
+class WageItem(Lenient):
     code: Literal["MIN_WAGE", "WEEKLY_HOLIDAY", "OVERTIME", "NIGHT", "HOLIDAY", "SEVERANCE"]
-    name: str
-    due: Won
-    paid: Won
-    diff: Won
-    formula: str
-    rule_ids: list[str]
-    law_ids: list[str]
+    name: LooseText = ""
+    due: LooseWon = 0
+    paid: LooseWon = 0
+    diff: LooseWon
+    formula: LooseText = ""
+    rule_ids: list[str] = Field(default_factory=list)
+    law_ids: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def default_name(self):
+        if not self.name:
+            self.name = self.code
+        return self
 
 
-class Deadline(Input):
-    claim_expires_on: ISODate | None
-    basis: str
+class Deadline(Lenient):
+    claim_expires_on: ISODate | None = None
+    basis: LooseText = ""
 
 
-class WageResult(Input):
-    status: Literal["ok"]
-    missing_fields: list[str]
+class WageResult(Lenient):
+    status: Literal["ok"] = "ok"
+    missing_fields: list[str] = Field(default_factory=list)
     period: Period
     items: list[WageItem]
-    total_due: Won
-    total_paid: Won
-    total_diff: Won
-    warnings: list[str]
-    deadline: Deadline
-    assumptions: list[str]
+    total_due: LooseWon = 0
+    total_paid: LooseWon = 0
+    total_diff: LooseWon = 0
+    warnings: list[str] = Field(default_factory=list)
+    deadline: Deadline = Field(default_factory=Deadline)
+    assumptions: list[str] = Field(default_factory=list)
 
 
 class PetitionInput(Input):

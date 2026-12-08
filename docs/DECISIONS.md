@@ -25,6 +25,9 @@
 | 2026-12-07 | base 이미지 `python:3.12.16-slim` 고정, 빌드 시 `apt-get upgrade`, 설치 후 pip·ensurepip 제거 | pip-audit: 기본 이미지의 pip 25.0.1 취약점(PYSEC-2026-196 등) 제거. Trivy: openssl·libzstd HIGH 패치, pip 내부 vendored setuptools 70.3.0(CVE-2025-47273) 탐지 제거 |
 | 2026-12-07 | 이미지 스캔 결과 수용 기준: Python 의존성 취약점 0건, Critical 0건, 수정판이 있는 HIGH 0건 | Trivy 기준 Debian 13.8 OS 패키지 HIGH 47건(util-linux, ncurses, sqlite, systemd 등)은 Debian 수정판이 아직 없음(affected 46, fix_deferred 1). 수정판이 나오면 재빌드로 반영 |
 | 2026-12-07 | 도구 설명 3개를 입력·출력만 서술하는 평서문으로 재작성, 한국어 title과 annotations(readOnly·non-destructive·idempotent·closed-world) 추가, SPEC.md 설명도 동일하게 변경 | 빌더 보안 검수에서 calc_wage 설명의 "반드시 이 도구를 사용한다"가 Tool Poisoning(높음)으로 판정. 금지어·다른 도구명·유니코드 Cf/Cc·HTML 주석·연속 공백 검사 테스트 추가 |
+| 2026-12-08 | draft_petition 입력을 관대하게: calc_result는 JSON 문자열이면 마스킹 전에 파싱, WageResult·WageItem·Period·Deadline·Employer·Worker는 strict=False·extra="ignore", 계산에 불필요한 필드는 기본값(name은 code), 금액은 5366400.0·"5,366,400"도 정수로 변환 | 빌더 에이전트(LLM)가 calc_wage 결과를 옮기며 필드 누락·float·JSON 문자열 감싸기를 해서 strict 검증이 전부 거절. 최상위 입력은 계속 extra="forbid" |
+| 2026-12-08 | 진정서 합계는 청구 항목 diff 합으로 다시 계산하고 calc_result.total_diff 불일치는 무시 | 에이전트가 다시 적은 합계보다 항목 금액이 신뢰도가 높음. 합계가 0 이하이면 계속 오류 |
+| 2026-12-08 | 검증 오류 응답에 필드 경로와 오류 종류(loc·type)를 message와 errors로 반환, 입력값은 제외 | 에이전트가 고쳐서 재호출할 수 있게. 입력값을 돌려주지 않아 민감정보 재노출 방지 |
 
 ## 라이브러리와 라이선스
 

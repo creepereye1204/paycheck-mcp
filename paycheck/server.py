@@ -52,6 +52,17 @@ class PayCheckMCP(FastMCP):
         if name not in TOOLS:
             return {"status": "error", "message": "등록된 도구가 아닙니다."}
         model, _, _ = TOOLS[name]
+        arguments = dict(arguments or {})
+        if name == "draft_petition":
+            # Agents sometimes wrap objects in JSON strings. Parse before masking so
+            # digits inside the JSON (amounts, dates) are not redacted.
+            for key in ("calc_result", "employer", "worker", "evidence_available"):
+                raw = arguments.get(key)
+                if isinstance(raw, str) and raw.strip()[:1] in ("{", "["):
+                    try:
+                        arguments[key] = json.loads(arguments[key])
+                    except ValueError:
+                        return {"status": "error", "message": f"{key}: JSON 객체 형식이 아닙니다."}
         try:
             value = model.model_validate(mask_input(arguments))
         except ValidationError as exc:
@@ -60,7 +71,13 @@ class PayCheckMCP(FastMCP):
                 error["type"] == "missing" and len(error["loc"]) == 1 for error in details
             ):
                 return {"status": "need_more_info", "missing_fields": [e["loc"][0] for e in details]}
-            return {"status": "error", "message": "입력 필드와 데이터 형식을 확인하세요."}
+            problems = "; ".join(
+                f'{".".join(mask_text(str(part)) for part in error["loc"]) or "(입력 전체)"}: {error["type"]}'
+                for error in details[:10]
+            )
+            return {"status": "error", "message": f"입력 필드와 데이터 형식을 확인하세요. {problems}",
+                    "errors": [{"loc": [mask_text(str(part)) for part in error["loc"]], "type": error["type"]}
+                               for error in details[:10]]}
         if name == "calc_wage":
             return calc_wage(**value.model_dump(exclude_unset=True))
         if name == "cite_law":
